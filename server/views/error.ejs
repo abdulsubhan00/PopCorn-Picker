@@ -1,0 +1,7 @@
+<%- include('partials/head', { title: 'Error' }) %>
+<main id="main" class="wrap msg">
+  <a class="brand" href="/">Popcorn Picker</a>
+  <h1>Could not load movies</h1>
+  <p><%= message %> Make sure MongoDB is running and you have run the data build step, then <a href="/">try again</a>.</p>
+</main>
+<%- include('partials/foot') %>

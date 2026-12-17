@@ -1,0 +1,6 @@
+node_modules/
+.venv/
+.env
+data/*.csv
+__pycache__/
+.DS_Store

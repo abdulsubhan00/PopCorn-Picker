@@ -1,0 +1,59 @@
+<%- include('partials/head') %>
+<header class="hero">
+  <h1 class="wordmark">Popcorn <span>Picker</span></h1>
+  <p class="tagline-big">What should you watch next?</p>
+  <p class="hero-sub">Search for a movie you love among 27000+ films<br>We will find ones that feel like it.</p>
+
+  <form class="search" role="search" action="/search" method="get" id="search-form" autocomplete="off">
+    <label class="sr" for="q">Search movies by title</label>
+    <input id="q" name="q" type="search" value="" placeholder="Try &quot;Interstellar&quot; or &quot;Spirited Away&quot;"
+           role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list">
+    <button type="submit">Search</button>
+    <ul id="suggestions" class="suggest" role="listbox" hidden></ul>
+  </form>
+</header>
+
+<main id="main" class="wrap">
+  <%
+    const sections = [
+      { id: 'pop', title: 'Popular right now', items: popular, all: '/search?sort=popular' },
+      { id: 'top', title: 'Top rated of all time', items: topRated, all: '/search?sort=rating' },
+      { id: 'new', title: 'New releases', items: newest, all: '/search?sort=newest' },
+    ];
+  %>
+  <% sections.forEach(function (sec) { if (!sec.items.length) return; %>
+    <section class="home-sec" aria-labelledby="<%= sec.id %>-h">
+      <div class="sec-head">
+        <h2 id="<%= sec.id %>-h"><%= sec.title %></h2>
+        <a href="<%= sec.all %>">See all</a>
+      </div>
+      <div class="row-wrap">
+        <button class="row-btn prev" type="button" data-dir="prev" aria-label="Scroll <%= sec.title %> left">&lsaquo;</button>
+        <div class="row"><%- include('partials/cards', { items: sec.items }) %></div>
+        <button class="row-btn next" type="button" data-dir="next" aria-label="Scroll <%= sec.title %> right">&rsaquo;</button>
+      </div>
+    </section>
+  <% }) %>
+
+  <section class="home-sec" aria-labelledby="genres-h">
+    <div class="sec-head"><h2 id="genres-h">Browse by genre</h2></div>
+    <div class="tiles">
+      <% genres.forEach(function (g) { %>
+        <a class="tile" href="/search?genres=<%= encodeURIComponent(g.name) %>">
+          <strong><%= g.name %></strong>
+          <small><%= g.count.toLocaleString('en-US') %> movies</small>
+        </a>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="home-sec" aria-labelledby="how-h">
+    <div class="sec-head"><h2 id="how-h">How it works</h2></div>
+    <ol class="steps">
+      <li><span>1</span><h3>Pick a movie you love</h3><p>Search for any title. Not sure which one you meant? We show the other matches too.</p></li>
+      <li><span>2</span><h3>We compare the stories</h3><p>Every movie&rsquo;s synopsis, genres and keywords are turned into numbers, so similar movies end up close together.</p></li>
+      <li><span>3</span><h3>Get movies that feel alike</h3><p>You see the closest matches first. Add a genre to narrow them down.</p></li>
+    </ol>
+  </section>
+</main>
+<%- include('partials/foot') %>

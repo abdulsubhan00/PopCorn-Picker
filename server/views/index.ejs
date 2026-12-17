@@ -1,0 +1,95 @@
+<%- include('partials/head') %>
+<%
+  function link(over) {
+    const p = Object.assign({}, params, over);
+    const qs = new URLSearchParams();
+    if (p.q) qs.set('q', p.q);
+    if (p.like) qs.set('like', p.like);
+    if (p.genres.length) qs.set('genres', p.genres.join(','));
+    if (p.genres.length > 1 && p.match === 'any') qs.set('match', 'any');
+    if (p.sort !== 'popular') qs.set('sort', p.sort);
+    if (p.page > 1) qs.set('page', p.page);
+    const s = qs.toString();
+    return '/search' + (s ? '?' + s : '');
+  }
+  function toggled(g) {
+    return params.genres.includes(g) ? params.genres.filter((x) => x !== g) : params.genres.concat(g);
+  }
+%>
+<header class="hero">
+  <a class="brand" href="/">Popcorn Picker</a>
+  <h1>What should you watch next?</h1>
+  <p class="hero-sub">Search for a movie you love. We will find ones that feel like it.</p>
+
+  <form class="search" role="search" action="/search" method="get" id="search-form" autocomplete="off">
+    <label class="sr" for="q">Search movies by title</label>
+    <input id="q" name="q" type="search" value="<%= params.q || (typeof anchor !== 'undefined' && anchor ? anchor.title : '') %>" placeholder="Try &quot;Interstellar&quot; or &quot;Spirited Away&quot;"
+           role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list">
+    <% if (params.genres.length) { %><input type="hidden" name="genres" value="<%= params.genres.join(',') %>"><% } %>
+    <% if (params.genres.length > 1 && params.match === 'any') { %><input type="hidden" name="match" value="any"><% } %>
+    <% if (params.sort !== 'popular') { %><input type="hidden" name="sort" value="<%= params.sort %>"><% } %>
+    <button type="submit">Search</button>
+    <ul id="suggestions" class="suggest" role="listbox" hidden></ul>
+  </form>
+</header>
+
+<main id="main" class="wrap">
+  <section aria-labelledby="genre-h">
+    <h2 id="genre-h" class="sr">Filter by genre</h2>
+    <div class="chips" id="genre-chips">
+      <% genres.forEach(function (g) { const on = params.genres.includes(g.name); %>
+        <a class="chip<%= on ? ' on' : '' %>" href="<%= link({ genres: toggled(g.name), page: 1 }) %>"
+           data-genre="<%= g.name %>" aria-pressed="<%= on %>"><%= g.name %></a>
+      <% }) %>
+    </div>
+  </section>
+
+  <% if (mode === 'similar' && anchor) { %>
+    <section class="like" aria-labelledby="like-h">
+      <% if (anchor.poster_path) { %><img src="<%= poster(anchor.poster_path, 'w154') %>" alt="" width="64" height="96"><% } %>
+      <div>
+        <h2 id="like-h">Movies like <a href="/movie/<%= anchor._id %>"><%= anchor.title %></a> <span>(<%= anchor.year %>)</span></h2>
+        <% if (alternatives.length) { %>
+          <p class="alts">Meant a different one?
+            <% alternatives.forEach(function (a) { %><a href="<%= link({ q: '', like: a._id, page: 1 }) %>"><%= a.title %> (<%= a.year %>)</a><% }) %>
+          </p>
+        <% } %>
+      </div>
+    </section>
+  <% } else if (mode === 'topic') { %>
+    <p class="topic-note">No movie is titled &ldquo;<%= params.q %>&rdquo;, so these are movies about it.</p>
+  <% } %>
+
+  <div class="bar">
+    <p id="count" aria-live="polite">
+      <strong><%= total.toLocaleString('en-US') %></strong> movie<%= total === 1 ? '' : 's' %>
+      <% if (mode === 'similar' && anchor) { %> similar to <%= anchor.title %><% } else if (mode === 'topic') { %> about &ldquo;<%= params.q %>&rdquo;<% } %>
+    </p>
+    <div class="bar-controls">
+      <fieldset class="match" id="match" <%- params.genres.length > 1 ? '' : 'hidden' %>>
+        <legend class="sr">Genre matching</legend>
+        <label><input type="radio" name="match" value="all" <%= params.match === 'all' ? 'checked' : '' %>> Has all genres</label>
+        <label><input type="radio" name="match" value="any" <%= params.match === 'any' ? 'checked' : '' %>> Has any genre</label>
+      </fieldset>
+      <label class="sort" <%- mode === 'similar' ? 'hidden' : '' %>>
+        <span class="sr">Sort by</span>
+        <select id="sort">
+          <% Object.entries(sorts).forEach(function ([key, s]) { %>
+            <option value="<%= key %>" <%= params.sort === key ? 'selected' : '' %>><%= s.label %></option>
+          <% }) %>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"><%- include('partials/cards', { items }) %></div>
+
+  <p class="empty" id="empty" <%- items.length ? 'hidden' : '' %>>
+    No movies match that search. Remove a genre or check the spelling.
+  </p>
+
+  <div class="more" id="more" <%- hasMore ? '' : 'hidden' %>>
+    <a class="btn" id="load-more" href="<%= link({ page: page + 1 }) %>" data-page="<%= page %>">Show more movies</a>
+  </div>
+</main>
+<%- include('partials/foot') %>

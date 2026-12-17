@@ -1,0 +1,44 @@
+<%- include('partials/head', { title: movie.title }) %>
+<header class="detail-top" <% if (movie.backdrop_path) { %>style="--bd: url('<%= backdrop(movie.backdrop_path) %>')"<% } %>>
+  <a class="brand" href="/">Popcorn Picker</a>
+  <a class="back" href="javascript:history.length > 1 ? history.back() : (location.href='/')">Back to movies</a>
+</header>
+
+<main id="main" class="wrap">
+  <article class="detail">
+    <div class="detail-poster">
+      <% if (movie.poster_path) { %>
+        <img src="<%= poster(movie.poster_path, 'w500') %>" alt="Poster for <%= movie.title %>" width="500" height="750">
+      <% } else { %>
+        <span class="card-fallback"><%= movie.title %></span>
+      <% } %>
+    </div>
+    <div class="detail-body">
+      <h1><%= movie.title %></h1>
+      <% if (movie.tagline) { %><p class="tagline"><%= movie.tagline %></p><% } %>
+      <p class="facts">
+        <span><%= movie.year %></span>
+        <% if (movie.runtime) { %><span><%= runtime(movie.runtime) %></span><% } %>
+        <% if (movie.vote_count >= 20) { %><span class="rating inline"><%= movie.vote_average.toFixed(1) %></span><span class="votes"><%= movie.vote_count.toLocaleString('en-US') %> votes</span><% } %>
+      </p>
+      <p class="genre-links">
+        <% movie.genres.forEach(function (g) { %><a class="chip" href="/search?genres=<%= encodeURIComponent(g) %>"><%= g %></a><% }) %>
+      </p>
+      <p class="overview"><%= movie.overview %></p>
+      <% if (movie.keywords && movie.keywords.length) { %>
+        <p class="keywords">Themes: <%= movie.keywords.join(', ') %></p>
+      <% } %>
+      <% if (movie.imdb_id) { %><p><a class="ext" href="https://www.imdb.com/title/<%= movie.imdb_id %>/" target="_blank" rel="noopener">View on IMDb</a></p><% } %>
+    </div>
+  </article>
+
+  <section aria-labelledby="rec-h">
+    <h2 id="rec-h" class="rec-h">If you liked <%= movie.title %></h2>
+    <% if (recommendations.length) { %>
+      <div class="grid"><%- include('partials/cards', { items: recommendations }) %></div>
+    <% } else { %>
+      <p class="empty">No similar movies were found for this title.</p>
+    <% } %>
+  </section>
+</main>
+<%- include('partials/foot') %>

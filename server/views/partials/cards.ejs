@@ -1,0 +1,14 @@
+<% items.forEach(function (m) { %>
+  <a class="card" href="/movie/<%= m._id %>">
+    <div class="card-poster">
+      <% if (m.poster_path) { %>
+        <img src="<%= poster(m.poster_path) %>" alt="" loading="lazy" width="342" height="513">
+      <% } else { %>
+        <span class="card-fallback"><%= m.title %></span>
+      <% } %>
+      <% if (m.vote_count >= 20) { %><span class="rating" title="TMDB rating from <%= m.vote_count %> votes"><%= m.vote_average.toFixed(1) %></span><% } %>
+    </div>
+    <h3 class="card-title"><%= m.title %></h3>
+    <p class="card-meta"><%= m.year %><% if (m.genres && m.genres.length) { %> &middot; <%= m.genres.slice(0, 2).join(', ') %><% } %></p>
+  </a>
+<% }) %>
